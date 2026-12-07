@@ -16,6 +16,18 @@ A deep-learning system that reads a frontal chest radiograph, scores **14 thorac
 |:-:|:-:|:-:|:-:|
 | **0.804** (vs 0.738 published baseline) | **14** | **25,596** | **~0.3 s** |
 
+## See it in action
+
+The deployed model reading NIH test X-rays: it scans the image, highlights where it looked (Grad-CAM), scores the findings and makes the triage call.
+
+![Animated demo: scan, localize, score, triage](docs/demo.gif)
+
+More predictions, each with the heatmap for the radiologist's labelled finding and the model's top three findings:
+
+![Sample predictions on NIH test images](docs/samples.png)
+
+<sub>Real outputs of the deployed model (version 2026.10.28-0957) on NIH ChestX-ray14 test images. These examples were picked because the model's top finding matches the radiologist's label; it is not always right (macro AUROC 0.804). Thresholds are set for 90% sensitivity, so most studies get several findings flagged. Regenerate with `python scripts/make_readme_media.py` (it reads `serving/frontend/samples` from the `lunglens-ui-deploy` branch).</sub>
+
 ---
 
 ## Highlights
