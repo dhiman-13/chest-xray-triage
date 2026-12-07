@@ -20,6 +20,13 @@ RUN pip install --no-cache-dir -r requirements-serve.txt
 COPY src/cxr/__init__.py src/cxr/labels.py src/cxr/preprocess.py src/cxr/
 COPY serving/ serving/
 
+# Bake the model bundle into the image so a cold start does not download it again. The ADD of the
+# repo's revision info re-runs the download whenever a new model is published.
+ARG HF_MODEL_REPO=dhimanjatin/radiassist-model
+ADD https://huggingface.co/api/models/${HF_MODEL_REPO}/revision/main /tmp/model-revision.json
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('${HF_MODEL_REPO}', local_dir='${MODEL_DIR}')" \
+    && rm -rf ${MODEL_DIR}/.cache
+
 # Hugging Face Spaces runs containers as uid 1000.
 RUN useradd -m -u 1000 app && mkdir -p /data && chown -R app /data /app/serving/model_store
 USER app

@@ -1,7 +1,7 @@
 name: Publish model
 
 # Publishes the trained model bundle from the Kaggle training run to a public Hugging Face model
-# repo. The serving container (Render, see render.yaml) downloads it from there on boot.
+# repo, then redeploys the demo on Render, whose image build bakes the model in (see render.yaml).
 # Repo secrets: HF_TOKEN (Hugging Face, write), KAGGLE_API_TOKEN. Repo variables (optional):
 # HF_MODEL_REPO (default dhimanjatin/radiassist-model), KAGGLE_KERNEL (default jatin1313/lunglens-cxr-training-t4x2).
 # Re-publish by hand from the Actions tab: "Publish model" -> "Run workflow".
@@ -74,3 +74,15 @@ jobs:
           card = json.load(open(hf_hub_download(os.environ["HF_MODEL_REPO"], "model_card.json", token=False)))
           print(f"::notice title=Model published::{os.environ['HF_MODEL_REPO']} version {card['version']}")
           EOF
+
+      # The model is baked into the serving image, so it goes live with the next Render deploy.
+      # Repo secret RENDER_DEPLOY_HOOK: Render dashboard -> service -> Settings -> Deploy Hook.
+      - name: Redeploy the demo on Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::warning title=Not redeployed::Set the RENDER_DEPLOY_HOOK secret, or redeploy on Render by hand to serve the new model"
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK" > /dev/null && echo "::notice title=Render deploy started::"
