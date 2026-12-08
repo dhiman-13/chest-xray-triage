@@ -90,6 +90,8 @@ async function checkHealth() {
 }
 
 /* ---------------- samples ---------------- */
+const EXAMPLE_ID = "00000618_001"; // Mass: an urgent case the model gets right, heatmap on the lesion
+
 async function loadSamples() {
   try {
     const samples = await (await fetch("samples/samples.json")).json();
@@ -99,15 +101,18 @@ async function loadSamples() {
         <span>${esc(LABEL(s.label))}</span>
       </button>`).join("");
     $$(".sample").forEach((b) => b.addEventListener("click", () => analyzeSample(samples[b.dataset.i])));
+    // Open on a real analysis so first-time visitors see what the site does, not an empty dropzone
+    const example = samples.find((s) => s.id === EXAMPLE_ID) || samples.find((s) => s.label !== "No Finding");
+    if (example && !state.result && !state.run) analyzeSample(example, { auto: true });
   } catch (_) {
     $("#samples").hidden = true;
   }
 }
 
-async function analyzeSample(s) {
+async function analyzeSample(s, opts = {}) {
   $$(".sample").forEach((x) => x.querySelector("img").getAttribute("src").endsWith(s.file) ? x.classList.add("active") : x.classList.remove("active"));
   const blob = await (await fetch(`samples/${s.file}`)).blob();
-  analyze(new File([blob], s.file, { type: "image/jpeg" }), s);
+  analyze(new File([blob], s.file, { type: "image/jpeg" }), s, opts);
 }
 
 /* ---------------- hero ---------------- */
@@ -200,11 +205,13 @@ function playDemo(i) {
 /* ---------------- upload ---------------- */
 const dz = $("#dropzone");
 const input = $("#file-input");
-["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("drag"); }));
-["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("drag"); }));
-dz.addEventListener("drop", (e) => e.dataTransfer.files[0] && analyze(e.dataTransfer.files[0]));
+const viewer = $("#viewer");
+// the whole viewer takes drops, so a new X-ray can replace the result on screen
+["dragenter", "dragover"].forEach((ev) => viewer.addEventListener(ev, (e) => { e.preventDefault(); viewer.classList.add("drag"); }));
+["dragleave", "drop"].forEach((ev) => viewer.addEventListener(ev, (e) => { e.preventDefault(); viewer.classList.remove("drag"); }));
+viewer.addEventListener("drop", (e) => e.dataTransfer.files[0] && analyze(e.dataTransfer.files[0]));
 input.addEventListener("change", () => input.files[0] && analyze(input.files[0]));
-$("#reset-btn").addEventListener("click", reset);
+$("#upload-btn").addEventListener("click", () => { input.value = ""; input.click(); });
 
 function reset() {
   state.result = state.sample = null;
@@ -217,8 +224,10 @@ function reset() {
   $$(".sample").forEach((x) => x.classList.remove("active"));
 }
 
-async function analyze(file, sample = null) {
+// opts.auto: the example analysed on page load. It stays put (no scrolling) and fails quietly.
+async function analyze(file, sample = null, opts = {}) {
   if (!/image\/(png|jpeg)/.test(file.type)) return toast("Please upload a PNG or JPEG image");
+  const run = (state.run = (state.run || 0) + 1); // a newer upload wins over a slower earlier one
   state.sample = sample;
   dz.hidden = true;
   const stage = $("#stage");
@@ -226,8 +235,10 @@ async function analyze(file, sample = null) {
   stage.classList.add("loading");
   $("#heat-caption").textContent = "";
   await drawImageFromFile(file);
-  const mobile = window.matchMedia("(max-width: 980px)").matches;
-  (mobile ? $("#viewer") : $("#workspace")).scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!opts.auto) {
+    const mobile = window.matchMedia("(max-width: 980px)").matches;
+    (mobile ? viewer : $("#workspace")).scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   const form = new FormData();
   form.append("file", file);
@@ -236,6 +247,7 @@ async function analyze(file, sample = null) {
       api("/api/predict", { method: "POST", body: form }),
       new Promise((r) => setTimeout(r, 700)), // let the scan animation read as deliberate
     ]);
+    if (run !== state.run) return;
     // The API ranks by probability / threshold, which over-promotes classes with tiny thresholds
     // (e.g. Hernia). Readers expect the most likely findings first: flagged ones, by probability.
     result.findings.sort((a, b) => (b.positive - a.positive) || (b.probability - a.probability));
@@ -245,10 +257,11 @@ async function analyze(file, sample = null) {
     state.selected = (reported || result.findings[0]).label;
     renderResult();
   } catch (e) {
-    toast(`Analysis failed: ${e.message}`);
+    if (run !== state.run) return;
+    if (!opts.auto) toast(`Analysis failed: ${e.message}`);
     reset();
   } finally {
-    stage.classList.remove("loading");
+    if (run === state.run) stage.classList.remove("loading");
   }
 }
 
