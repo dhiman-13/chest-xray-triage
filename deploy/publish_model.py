@@ -3,7 +3,7 @@
     HF_TOKEN=... python deploy/publish_model.py --repo <user>/radiassist-model --bundle models/bundle
 
 The serving container downloads the bundle from this repo on boot (HF_MODEL_REPO), so any
-Docker host can run RadiAssist: Render, a Hugging Face Space, or your own machine.
+Docker host can run RadioAssist: Render, a Hugging Face Space, or your own machine.
 Model repos are free; only Docker Spaces need a paid plan.
 """
 
@@ -29,10 +29,10 @@ datasets: [nih-chest-xrays]
 pipeline_tag: image-classification
 ---
 
-# RadiAssist: chest X-ray triage model ({version})
+# RadioAssist: chest X-ray triage model ({version})
 
 DenseNet-121 fine-tuned on NIH ChestX-ray14 to score 14 thoracic findings, exported to ONNX with
-temperature scaling and class activation maps built in. Served by the RadiAssist API
+temperature scaling and class activation maps built in. Served by the RadioAssist API
 ([source](https://github.com/dhiman-13/chest-xray-triage)).
 
 | Metric | Value |

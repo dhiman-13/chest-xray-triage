@@ -1,8 +1,8 @@
-# 🫁 RadiAssist: Explainable Chest X-ray Triage, from Training to Monitored Production
+# 🫁 RadioAssist: Explainable Chest X-ray Triage, from Training to Monitored Production
 
 [![CI](https://github.com/dhiman-13/chest-xray-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/dhiman-13/chest-xray-triage/actions/workflows/ci.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dhiman-13/chest-xray-triage/blob/main/notebooks/colab_train.ipynb)
-[![Live demo](https://img.shields.io/badge/Live%20demo-RadiAssist-3b82f6)](https://radiassist.onrender.com)
+[![Live demo](https://img.shields.io/badge/Live%20demo-RadioAssist-3b82f6)](https://radiassist.onrender.com)
 
 A deep-learning system that reads a frontal chest radiograph, scores **14 thoracic findings**, explains each prediction with a **heatmap**, and sorts studies into **urgent / review / routine** so a radiologist's worklist reads the critical cases first. It is built and run like a production ML service: versioned data, tracked experiments, a model registry with a quality gate, CI/CD, a containerised API with a web frontend, and live monitoring with drift detection.
 
