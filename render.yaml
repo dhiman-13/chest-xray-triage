@@ -1,8 +1,9 @@
 # Render Blueprint: the RadiAssist app (FastAPI + ONNX Runtime + frontend) on Render's free plan.
 # Render builds serving/Dockerfile from this repo, baking in the model bundle from the public
 # Hugging Face model repo (see .github/workflows/publish-model.yml).
-# Free instances sleep after 15 minutes idle; the keep-awake workflow on main pings /health to
-# prevent that, since the first request after a sleep takes about a minute.
+# Free instances sleep after 15 minutes idle, and the first request after a sleep takes about a
+# minute. The app prevents that by requesting its own RENDER_EXTERNAL_URL every 10 minutes
+# (serving/app/main.py), backed up by the keep-awake workflow on main.
 services:
   - type: web
     name: radiassist  # becomes https://radiassist.onrender.com
