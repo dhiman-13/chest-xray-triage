@@ -4,7 +4,7 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dhiman-13/chest-xray-triage/blob/main/notebooks/colab_train.ipynb)
 [![Live demo](https://img.shields.io/badge/Live%20demo-RadioAssist-2563eb)](https://radiassist.onrender.com/)
 
-**Live demo: [radiassist.onrender.com](https://radiassist.onrender.com/)** (upload a chest X-ray or pick a sample; the free instance may take ~30 s to wake up).
+**Live demo: [radiassist.onrender.com](https://radiassist.onrender.com/)** (it opens on an example result; upload your own chest X-ray or pick another test image).
 
 A deep-learning system that reads a frontal chest radiograph, scores **14 thoracic findings**, explains each prediction with a **Grad-CAM heatmap**, and sorts studies into **urgent / review / routine** so a radiologist's worklist reads the critical cases first. It is built and run like a production ML service: versioned data, tracked experiments, a model registry with a quality gate, CI/CD and a containerised API with a web frontend.
 
