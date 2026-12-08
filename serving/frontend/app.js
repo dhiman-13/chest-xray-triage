@@ -98,6 +98,7 @@ async function loadSamples() {
     $("#sample-grid").innerHTML = samples.map((s, i) => `
       <button class="sample" type="button" data-i="${i}" title="${esc(s.label)} · ${esc(s.view)} view · ${s.age}${esc(s.sex)}">
         <img src="samples/${esc(s.file)}" alt="Chest X-ray, ${esc(s.label)}" loading="lazy" width="512" height="512">
+        ${s.triage ? `<b class="tri ${esc(s.triage)}">${esc(s.triage)}</b>` : ""}
         <span>${esc(LABEL(s.label))}</span>
       </button>`).join("");
     $$(".sample").forEach((b) => b.addEventListener("click", () => analyzeSample(samples[b.dataset.i])));
@@ -129,9 +130,8 @@ const DEMO_MS = 7000;
 async function loadDemo() {
   try {
     const d = await (await fetch("samples/demo.json")).json();
-    // the clearest teaching cases first: reported finding detected and ranked on top
-    demo.items = d.samples.filter((s) => s.label !== "No Finding")
-      .sort((a, b) => (b.findings[0].label === b.label) - (a.findings[0].label === a.label));
+    // demo.json is ordered to alternate findings and triage levels (urgent, review, routine)
+    demo.items = d.samples;
     demo.items.forEach((s) => { const im = new Image(); im.src = `samples/${s.file}`; });
     $("#demo-dots").innerHTML = demo.items.map((s, i) =>
       `<button type="button" role="tab" aria-label="${esc(LABEL(s.label))}" data-i="${i}"></button>`).join("");
@@ -177,11 +177,14 @@ function playDemo(i) {
       <span class="n">${LABEL(f.label)}</span><span class="v">${pct(f.probability)}</span>
       <span class="b"><i data-w="${(f.probability * 100).toFixed(1)}"></i></span>
     </li>`).join("");
-  const detected = focus ? focus.positive : s.findings.some((f) => f.label === s.label && f.positive);
+  const normal = s.label === "No Finding";
+  const detected = normal ? s.triage === "routine"
+    : focus ? focus.positive : s.findings.some((f) => f.label === s.label && f.positive);
+  const outcome = normal ? (detected ? "correctly routine" : "over-flagged") : (detected ? "detected" : "not flagged");
   $("#demo-verdict").innerHTML = `
     <span class="verdict-chip ${s.triage}">${ICONS[s.triage]}${s.triage}</span>
     <p class="verdict-truth">Radiologist report: <b>${esc(LABEL(s.label))}</b> ·
-      ${detected ? '<span class="ok">detected</span>' : "not flagged"} · ${s.flagged} of 14 flagged</p>`;
+      ${detected ? `<span class="ok">${outcome}</span>` : outcome} · ${s.flagged} of 14 flagged</p>`;
 
   demoAt(50, () => { el.classList.add("s-in", "s-scan"); setStep(0); });
   demoAt(1600, () => { el.classList.add("s-loc"); setStep(1); });

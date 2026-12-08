@@ -1,19 +1,39 @@
 [
   {
-    "file": "00000032_000.jpg",
-    "id": "00000032_000",
-    "label": "Cardiomegaly",
-    "view": "AP",
-    "age": 55,
-    "sex": "F"
-  },
-  {
     "file": "00000618_001.jpg",
     "id": "00000618_001",
     "label": "Mass",
     "view": "PA",
     "age": 53,
-    "sex": "F"
+    "sex": "F",
+    "triage": "urgent"
+  },
+  {
+    "file": "00000211_002.jpg",
+    "id": "00000211_002",
+    "label": "Cardiomegaly",
+    "view": "AP",
+    "age": 56,
+    "sex": "F",
+    "triage": "review"
+  },
+  {
+    "file": "00000246_008.jpg",
+    "id": "00000246_008",
+    "label": "Pneumothorax",
+    "view": "PA",
+    "age": 51,
+    "sex": "M",
+    "triage": "urgent"
+  },
+  {
+    "file": "00000246_003.jpg",
+    "id": "00000246_003",
+    "label": "No Finding",
+    "view": "AP",
+    "age": 51,
+    "sex": "M",
+    "triage": "routine"
   },
   {
     "file": "00000246_005.jpg",
@@ -21,7 +41,17 @@
     "label": "Emphysema",
     "view": "AP",
     "age": 51,
-    "sex": "M"
+    "sex": "M",
+    "triage": "urgent"
+  },
+  {
+    "file": "00000756_004.jpg",
+    "id": "00000756_004",
+    "label": "Nodule",
+    "view": "PA",
+    "age": 39,
+    "sex": "M",
+    "triage": "urgent"
   },
   {
     "file": "00000003_000.jpg",
@@ -29,22 +59,16 @@
     "label": "Hernia",
     "view": "PA",
     "age": 81,
-    "sex": "F"
+    "sex": "F",
+    "triage": "urgent"
   },
   {
-    "file": "00000116_012.jpg",
-    "id": "00000116_012",
-    "label": "Pneumothorax",
-    "view": "AP",
-    "age": 75,
-    "sex": "F"
-  },
-  {
-    "file": "00000092_000.jpg",
-    "id": "00000092_000",
-    "label": "No Finding",
+    "file": "00000468_033.jpg",
+    "id": "00000468_033",
+    "label": "Atelectasis",
     "view": "PA",
-    "age": 54,
-    "sex": "F"
+    "age": 31,
+    "sex": "M",
+    "triage": "urgent"
   }
 ]

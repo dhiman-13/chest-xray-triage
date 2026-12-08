@@ -183,6 +183,16 @@ def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
+class FrontendFiles(StaticFiles):
+    """Static files that browsers must revalidate (a cheap 304 via ETag), so after a deploy no
+    visitor keeps a cached page that points at samples or scripts that have changed."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 # Frontend last, so API routes take precedence.
 if FRONTEND_DIR.exists():
-    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+    app.mount("/", FrontendFiles(directory=FRONTEND_DIR, html=True), name="frontend")
