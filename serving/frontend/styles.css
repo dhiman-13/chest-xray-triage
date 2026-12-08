@@ -231,6 +231,24 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp
 .link-btn { border: 0; background: none; padding: 4px 0; font-size: 13px; font-weight: 600; color: var(--accent-2); }
 .link-btn:hover { color: var(--ink); }
 
+/* ---------- example predictions ---------- */
+.examples { padding-bottom: 32px; }
+.ex-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ex { display: flex; flex-direction: column; padding: 0; text-align: left; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.ex:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+.ex-img { position: relative; aspect-ratio: 1; background: var(--viewer); }
+.ex-img img, .ex-img canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ex-img canvas { mix-blend-mode: screen; opacity: .8; }
+.ex-body { display: grid; gap: 6px; padding: 12px 14px 14px; }
+.ex-kicker { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.ex-pred { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600; }
+.ex-pred span { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.ex-bar { height: 5px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.ex-bar i { display: block; height: 100%; border-radius: 3px; background: var(--review); }
+.ex-bar.urgent i { background: var(--urgent); }
+.ex-truth { font-size: 12.5px; color: var(--ink-3); }
+.ex-truth .ok { color: var(--routine); font-weight: 600; }
+
 /* ---------- workspace ---------- */
 .workspace-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 28px 0 18px; border-top: 1px solid var(--line); scroll-margin-top: 72px; }
 .workspace-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -291,10 +309,11 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp
 .sample:hover img { opacity: 1; }
 .sample.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 /* triage chip on the thumbnail; fixed colours because it always sits on a dark radiograph */
-.sample .tri { position: absolute; top: 6px; left: 6px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
-.sample .tri.urgent { color: #f87171; }
-.sample .tri.review { color: #fbbf24; }
-.sample .tri.routine { color: #4ade80; }
+.sample .tri, .ex .tri { position: absolute; top: 6px; left: 6px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
+.sample .tri.urgent, .ex .tri.urgent { color: #f87171; }
+.sample .tri.review, .ex .tri.review { color: #fbbf24; }
+.sample .tri.routine, .ex .tri.routine { color: #4ade80; }
+.ex .tri { top: 10px; left: 10px; font-size: 11px; padding: 3px 9px; }
 
 /* ---------- intro, triage, findings ---------- */
 .how { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
@@ -428,6 +447,7 @@ footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wr
 }
 @media (max-width: 980px) {
   .analyze-grid { grid-template-columns: 1fr; }
+  .ex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .viewer-col { position: static; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mon-grid, #view-model .mon-grid { grid-template-columns: 1fr; }

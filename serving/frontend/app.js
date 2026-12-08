@@ -142,9 +142,45 @@ async function loadDemo() {
     el.addEventListener("mouseleave", () => { demo.hover = false; el.classList.remove("paused"); });
     new IntersectionObserver(([e]) => { demo.visible = e.isIntersecting; }).observe(el);
     playDemo(0);
+    renderExamples(d.samples);
   } catch (_) {
     $("#demo").hidden = true;
   }
+}
+
+/* ---------------- example predictions ----------------
+   The same precomputed outputs, all at once: image, heatmap, top prediction, triage. */
+function renderExamples(samples) {
+  const grid = $("#ex-grid");
+  grid.innerHTML = samples.map((s, i) => {
+    const top = s.findings[0];
+    const normal = s.label === "No Finding";
+    const match = normal ? s.triage === "routine" : top.label === s.label;
+    const pred = normal && s.triage === "routine"
+      ? `<div class="ex-pred">No finding flagged</div>`
+      : `<div class="ex-pred"><b>${esc(LABEL(top.label))}</b><span>${pct(top.probability)}</span></div>
+         <div class="ex-bar${top.urgent ? " urgent" : ""}"><i style="width:${(top.probability * 100).toFixed(1)}%"></i></div>`;
+    return `
+      <button class="ex" type="button" data-i="${i}" aria-label="Open the analysis of the ${esc(LABEL(s.label))} X-ray">
+        <div class="ex-img">
+          <img src="samples/${esc(s.file)}" alt="" loading="lazy" width="512" height="512">
+          <canvas width="192" height="192"></canvas>
+          <b class="tri ${esc(s.triage)}">${esc(s.triage)}</b>
+        </div>
+        <div class="ex-body">
+          <span class="ex-kicker">Model prediction</span>
+          ${pred}
+          <div class="ex-truth">Radiologist: ${esc(LABEL(s.label))}${match ? ' · <span class="ok">match</span>' : ""}</div>
+        </div>
+      </button>`;
+  }).join("");
+  grid.querySelectorAll(".ex").forEach((b) => {
+    const s = samples[b.dataset.i];
+    // nothing flagged on a routine study, so a heatmap of its top (sub-threshold) score would mislead
+    if (s.triage !== "routine") renderHeat(s.heatmap, b.querySelector("canvas"));
+    b.addEventListener("click", () => { toWorkspace(); analyzeSample(s); });
+  });
+  $("#examples").hidden = false;
 }
 
 function demoAt(ms, fn) { demo.timers.push(setTimeout(fn, ms)); }
