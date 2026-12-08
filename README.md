@@ -57,7 +57,7 @@ flowchart LR
   E -. metrics/plots .-> M
   X --> R{promote?<br/>beats champion}
   R -- yes --> H[(HF Hub<br/>model repo)]
-  subgraph Prod["Hugging Face Space (Docker)"]
+  subgraph Prod["Render (Docker)"]
     API[FastAPI + ONNX Runtime] --- UI[Web frontend]
     API --> DB[(prediction +<br/>feedback log)]
   end
@@ -125,7 +125,7 @@ serving/
   frontend/           web UI (HTML/CSS/JS, no build step)
   Dockerfile
 monitoring/           Prometheus, alert rules, Grafana dashboard, drift_report.py
-deploy/               Hugging Face Space deployment
+deploy/               Model publishing (Hugging Face Hub)
 .github/workflows/    ci.yml · cd.yml · drift-monitor.yml
 notebooks/            colab_train.ipynb
 tests/                unit, API and leakage tests

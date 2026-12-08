@@ -5,11 +5,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
+import logging
 import os
 import secrets
 import time
+import urllib.request
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -38,8 +41,28 @@ DB_PATH = os.environ.get("DB_PATH", str(ROOT / "predictions.db"))
 FRONTEND_DIR = ROOT / "frontend"
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 MONITOR_TOKEN = os.environ.get("MONITOR_TOKEN")
+# Render sets RENDER_EXTERNAL_URL; elsewhere the self-ping stays off unless SELF_PING_URL is set
+SELF_PING_URL = os.environ.get("SELF_PING_URL") or os.environ.get("RENDER_EXTERNAL_URL")
+SELF_PING_SECONDS = int(os.environ.get("SELF_PING_SECONDS", "600"))
 
 state: dict = {}
+log = logging.getLogger("uvicorn.error")
+
+
+def _get(url: str) -> None:
+    with urllib.request.urlopen(url, timeout=30) as r:
+        r.read()
+
+
+async def keep_awake(url: str) -> None:
+    """Render's free plan sleeps after 15 minutes without traffic: request our own public URL
+    every 10 minutes, so the demo stays awake once any visitor or deploy has started it."""
+    while True:
+        await asyncio.sleep(SELF_PING_SECONDS)
+        try:
+            await asyncio.to_thread(_get, url)
+        except Exception as e:  # never let a failed ping take the service down
+            log.warning("keep-awake ping to %s failed: %s", url, e)
 
 
 @asynccontextmanager
@@ -49,7 +72,14 @@ async def lifespan(app: FastAPI):
     state["model"] = model
     state["store"] = PredictionStore(DB_PATH)
     MODEL_INFO.info({"version": model.version, "backbone": model.card["backbone"]})
+    pinger = None
+    if SELF_PING_URL and SELF_PING_SECONDS > 0:
+        url = SELF_PING_URL.rstrip("/") + "/health"
+        pinger = asyncio.create_task(keep_awake(url))
+        log.info("keep-awake: pinging %s every %d s", url, SELF_PING_SECONDS)
     yield
+    if pinger:
+        pinger.cancel()
     state.clear()
 
 
@@ -153,6 +183,16 @@ def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
+class FrontendFiles(StaticFiles):
+    """Static files that browsers must revalidate (a cheap 304 via ETag), so after a deploy no
+    visitor keeps a cached page that points at samples or scripts that have changed."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 # Frontend last, so API routes take precedence.
 if FRONTEND_DIR.exists():
-    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+    app.mount("/", FrontendFiles(directory=FRONTEND_DIR, html=True), name="frontend")
